@@ -1,0 +1,21 @@
+{
+  "name": "car-rental-platform",
+  "private": true,
+  "workspaces": ["packages/*", "services/*"],
+  "scripts": {
+    "setup": "npm install && npm run build",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "dev": "node scripts/dev.js",
+    "dev-token": "node scripts/dev-token.js",
+    "smoke": "node scripts/smoke-test.js"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.9.0"
+  }
+}
