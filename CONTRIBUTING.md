@@ -1,12 +1,15 @@
 # How to build your microservices
 
-## 1. Create your service
+## 1. Start your service
+
+Your 2 folders already exist in `services/` (copies of `services/_template`, see docs/contracts.md for which are yours).
 
 ```sh
-sh scripts/new-service.sh fleet 3002      # name and port from docs/contracts.md
-npm install
-npm run dev -- gateway auth fleet
+npm run setup                          # once, after cloning
+npm run dev -- gateway auth fleet      # use your own service names
 ```
+
+(`sh scripts/new-service.sh <name> <port>` is only for adding an extra service later.)
 
 Check `http://localhost:8080/api/vehicles/health` says `"database": "up"`.
 

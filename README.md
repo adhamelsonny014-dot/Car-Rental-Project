@@ -8,7 +8,7 @@
 | API Gateway | `services/api-gateway` | The only entry point. Routing, JWT + role checks, rate limit on login/signup, CORS, logging, WebSocket / SSE / long-poll / webhook passthrough, `/docs` for every service |
 | Auth Service | `services/auth-service` | Users (MongoDB `auth_db`), signup / login, JWT, refresh tokens, change password, admin user management |
 | Shared package | `packages/common` | Roles, JWT payload, response format, error filter, `@CurrentUser()`, internal-secret guard, `internalRequest()`, pagination |
-| Service template | `services/_template` | Copy it to start your own microservice (`scripts/new-service.sh`) |
+| Service template | `services/_template` | What every service folder started from; the 12 member services in `services/` are already copies of it |
 
 Contracts every service follows (roles, tokens, routes, ports, real-time rules): [docs/contracts.md](docs/contracts.md).
 How to build your services: [CONTRIBUTING.md](CONTRIBUTING.md).
