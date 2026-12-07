@@ -31,7 +31,34 @@ Your report must list your Controller, Service, Module, Pipes, Interceptor, DTO 
 shared ones count when you use them: `ValidationPipe` / `ParseObjectIdPipe` (Pipes), `ResponseInterceptor`
 (Interceptor), `InternalSecretGuard` (Guard). Writing one of your own of each is even better.
 
-## 3. Rules
+## 3. Your website pages (`apps/web`)
+
+Only create pages inside your own route folders (see the work order). Nav, footer and the dashboard menu already link them.
+
+```tsx
+// ISR page (server): public routes only, no user at build time
+import { api } from '@/lib/api';
+export const revalidate = 300;                       // or: export const dynamic = 'force-dynamic' for SSR
+export default async function Page() {
+  const deals = await api<Deal[]>('/api/pricing/deals');
+  ...
+}
+
+// CSR page (browser): logged-in calls, token added and refreshed for you
+'use client';
+import { useAuth } from '@/components/auth-provider';
+const { user } = useAuth();                          // user.role: 'customer' | 'staff' | 'admin'
+await api('/api/claims', { method: 'POST', body: { bookingId } });
+
+// SSE / WebSocket: the token goes in the URL
+const token = await getFreshAccessToken();           // from '@/lib/auth'
+new EventSource(`${GATEWAY}/api/bookings/${id}/status?token=${token}`);
+```
+
+Errors throw `ApiError` with the backend's message (`err.message`). Pages under `/dashboard` already send guests to
+`/login`. Cache Components is off on purpose: use `revalidate` / `dynamic` as taught in the course.
+
+## 4. Rules
 
 - **Paths**: plural, kebab-case, under your prefix: `GET /vehicles`, `GET /vehicles/:id`, `PATCH /vehicles/:id/status`.
 - **Service-to-service** endpoints go under `/internal/...`: the gateway never forwards them.
@@ -45,7 +72,7 @@ shared ones count when you use them: `ValidationPipe` / `ParseObjectIdPipe` (Pip
   ```
 - New env var? Add it to `.env.example` with a comment. Never commit `.env`.
 
-## 4. Git
+## 5. Git
 
 - One branch per piece of work: `m1/fleet-crud`. Push from your own account (graded!).
 - Pull request to `main`, one teammate reviews.

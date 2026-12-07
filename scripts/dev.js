@@ -9,8 +9,9 @@ process.loadEnvFile('.env');
 const PORTS = {
   gateway: 8080, auth: 3001, fleet: 3002, branches: 3003, booking: 3004, pricing: 3005, payments: 3006,
   invoices: 3007, maintenance: 3008, telemetry: 3009, insurance: 3010, claims: 3011, reviews: 3012, loyalty: 3013,
+  web: Number(process.env.WEB_PORT ?? 3000), // the Next.js website (apps/web)
 };
-const folder = (name) => (name === 'gateway' ? 'services/api-gateway' : `services/${name}-service`);
+const folder = (name) => (name === 'gateway' ? 'services/api-gateway' : name === 'web' ? 'apps/web' : `services/${name}-service`);
 const available = Object.keys(PORTS).filter((n) => fs.existsSync(folder(n)));
 const wanted = process.argv.slice(2);
 for (const n of wanted) if (!available.includes(n)) console.warn(`[dev] no folder ${folder(n)}: skipped`);

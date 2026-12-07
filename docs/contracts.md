@@ -44,13 +44,13 @@ The gateway sends `/api/<prefix>/...` to the service as `/<prefix>/...`. Every s
 | `/api/claims` | `services/claims-service` | Member 5 | 3011 | `claims_db` | `CLAIMS_SERVICE_URL` |
 | `/api/reviews` | `services/reviews-service` | Member 6 | 3012 | `reviews_db` | `REVIEWS_SERVICE_URL` |
 | `/api/loyalty` | `services/loyalty-service` | Member 6 | 3013 | `loyalty_db` | `LOYALTY_SERVICE_URL` |
-| Next.js website | `apps/web` (later) | everyone | 3000 | none | `CORS_ORIGIN` = its URL |
+| Next.js website | `apps/web` | everyone | 3000 | none | `CORS_ORIGIN` = its URL |
 
 ## Who may call what (gateway rules, `services/api-gateway/src/routes.ts`)
 
 - **Public** (no token): `POST /api/auth/signup|login|refresh|logout`, `GET /api/*/health`, `POST /api/webhooks/*`,
-  and `GET` on `/api/vehicles`, `/api/branches`, `/api/pricing`, `/api/insurance`, `/api/reviews` so Next.js can
-  build SSG / ISR pages without a user. A logged-in user on a public route is still identified.
+  and `GET` on `/api/vehicles`, `/api/branches`, `/api/pricing`, `/api/insurance`, `/api/reviews`, plus `GET /api/invoices/tax-rates` and
+  `GET /api/maintenance/public/*`, so Next.js can build SSG / ISR pages without a user. A logged-in user on a public route is still identified.
 - **Admin only**: `/api/users/*`.
 - **Everything else**: any logged-in user; each service checks finer rules itself (e.g. "only the booking's owner").
 - Need a new rule (e.g. maintenance is staff-only)? Add a line to `ROLE_RULES` or `PUBLIC_ROUTES` in a pull request.
@@ -63,6 +63,6 @@ The gateway sends `/api/<prefix>/...` to the service as `/<prefix>/...`. Every s
 | Server-Sent Events | Member 2 (and maybe 6) | `@Sse()` route; send a heartbeat at least every 20 s | `new EventSource(GATEWAY + '/api/bookings/<id>/status?token=' + token)` |
 | Long polling | Member 1 | Hold the request at most 25 s, then answer (empty if nothing changed) | Re-send the request after each answer |
 | Short polling | Member 5 | Normal GET route (never rate limited) | `setInterval(fetch, 10_000)` |
-| Webhooks | Member 3 | `POST /webhooks/payments`; verify the provider's signature over the **raw** body | Provider posts to `GATEWAY/api/webhooks/payments` (no token) |
+| Webhooks | Member 3 | `POST /webhooks/payments`; verify the provider's signature over the **raw** body: start with `createApp(AppModule, title, { rawBody: true })`, then read `req.rawBody` | Provider posts to `GATEWAY/api/webhooks/payments` (no token) |
 
 The gateway closes a request after 60 s of silence; that is why long polls stop at 25 s and SSE sends heartbeats.

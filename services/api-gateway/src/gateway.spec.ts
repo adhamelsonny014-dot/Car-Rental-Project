@@ -69,6 +69,11 @@ describe('routing helpers', () => {
   it('public routes and rate limits', () => {
     expect(isPublic('POST', '/api/webhooks/payments')).toBe(true);
     expect(isPublic('POST', '/api/vehicles')).toBe(false);
+    expect(isPublic('GET', '/api/invoices/tax-rates')).toBe(true);
+    expect(isPublic('GET', '/api/invoices/123')).toBe(false);
+    expect(isPublic('GET', '/api/maintenance/public/fleet-health?x=1')).toBe(true);
+    expect(isPublic('GET', '/api/maintenance/publicity')).toBe(false);
+    expect(isPublic('POST', '/api/maintenance/public/x')).toBe(false);
     expect(isRateLimited('/api/auth/login')).toBe(true);
     expect(isRateLimited('/api/auth/refresh')).toBe(false);
   });

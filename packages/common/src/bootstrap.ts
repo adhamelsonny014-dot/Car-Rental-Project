@@ -3,9 +3,12 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AllExceptionsFilter, ResponseInterceptor } from './nest';
 
-/** Same setup in every service: validation pipe, error filter, response interceptor, Swagger at /docs. */
-export async function createApp(module: any, title: string) {
-  const app = await NestFactory.create(module);
+/**
+ * Same setup in every service: validation pipe, error filter, response interceptor, Swagger at /docs.
+ * { rawBody: true } keeps the exact request bytes in req.rawBody (Buffer) for webhook signature checks.
+ */
+export async function createApp(module: any, title: string, options: { rawBody?: boolean } = {}) {
+  const app = await NestFactory.create(module, { rawBody: options.rawBody ?? false });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new ResponseInterceptor());

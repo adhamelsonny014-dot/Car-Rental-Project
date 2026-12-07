@@ -46,6 +46,8 @@ export const PUBLIC_ROUTES: [method: string, path: RegExp][] = [
   ['GET', /^\/api\/[^/]+\/health$/],
   ['POST', /^\/api\/webhooks\//], // payment provider callbacks: Payments verifies the signature
   ['GET', /^\/api\/(vehicles|branches|pricing|insurance|reviews)(\/|$)/],
+  ['GET', /^\/api\/invoices\/tax-rates$/], // Member 3's ISR page
+  ['GET', /^\/api\/maintenance\/public(\/|$)/], // Member 4's public pages
 ];
 
 /** First matching rule wins. Paths not listed: any logged-in user (services do finer checks). */

@@ -8,6 +8,7 @@
 | API Gateway | `services/api-gateway` | The only entry point. Routing, JWT + role checks, rate limit on login/signup, CORS, logging, WebSocket / SSE / long-poll / webhook passthrough, `/docs` for every service |
 | Auth Service | `services/auth-service` | Users (MongoDB `auth_db`), signup / login, JWT, refresh tokens, change password, admin user management |
 | Shared package | `packages/common` | Roles, JWT payload, response format, error filter, `@CurrentUser()`, internal-secret guard, `internalRequest()`, pagination |
+| Website shell | `apps/web` | Next.js: layout, nav, login / signup, login-protected `/dashboard`, `lib/api.ts` (gateway calls + token refresh). Every member adds pages here |
 | Service template | `services/_template` | What every service folder started from; the 12 member services in `services/` are already copies of it |
 
 Contracts every service follows (roles, tokens, routes, ports, real-time rules): [docs/contracts.md](docs/contracts.md).
@@ -30,6 +31,7 @@ Copy-Item .env.example .env       # then put your MongoDB URI in MONGODB_URI
 ```powershell
 npm run dev                          # gateway, auth and every service folder that exists
 npm run dev -- gateway auth fleet    # only some
+npm run dev -- gateway auth web      # with the website on http://localhost:3000 (WEB_PORT in .env)
 ```
 
 Gateway: http://localhost:8080 · API docs for every service: http://localhost:8080/docs ·
@@ -57,6 +59,8 @@ One Render **Web Service** per service, all from this repo (Root Directory empty
 | Start command | `npm run start -w services/<folder>` |
 | Environment | `INTERNAL_SECRET`, `MONGODB_URI`, `MONGODB_DB=<name>_db` (see docs/contracts.md), plus `JWT_*` / `ADMIN_*` for auth |
 | Gateway environment | `JWT_ACCESS_SECRET`, `INTERNAL_SECRET`, `CORS_ORIGIN=<Vercel URL>`, and one `<NAME>_SERVICE_URL` per deployed service |
+
+Website on **Vercel**: import the repo, Root Directory `apps/web`, env `NEXT_PUBLIC_GATEWAY_URL=<gateway URL>`.
 
 Render sets `PORT` itself. Free services sleep: open `https://<gateway>/api/health` 10 minutes before the
 discussion to wake them all.
