@@ -6,7 +6,8 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
-    "test": "jest --passWithNoTests"
+    "test": "jest --passWithNoTests",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
     "@app/common": "*",
@@ -22,10 +23,16 @@
     "rxjs": "^7.8.1"
   },
   "jest": {
-    "moduleFileExtensions": ["js", "json", "ts"],
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
     "rootDir": "src",
     "testRegex": ".*[.]spec[.]ts$",
-    "transform": { "^.+[.]ts$": "ts-jest" },
+    "transform": {
+      "^.+[.]ts$": "ts-jest"
+    },
     "testEnvironment": "node"
   }
 }
