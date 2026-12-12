@@ -1,7 +1,7 @@
 # Car Rental Services Platform (CS425)
 
 12 NestJS microservices (2 per member), each with its own MongoDB database, behind one **API Gateway** with a shared
-**Auth Service**, and a Next.js website. This repo currently holds the shared part (work item 0):
+**Auth Service**, and a Next.js website. The shared layer (work item 0), Member 1 (`fleet`, `branches`), and Member 2 (`booking`, `pricing`) are implemented; the remaining member service folders are scaffolded from `_template`:
 
 | Part | Folder | What it does |
 |---|---|---|
@@ -17,14 +17,20 @@ How to build your services: [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Requirements
 
 - Node.js 22+
-- MongoDB: a free **MongoDB Atlas** cluster (recommended, the same one we deploy with) or MongoDB Community on your PC.
+- MongoDB (choose one):
+  - **Docker Desktop** (recommended for local development via `docker-compose.yml`)
+  - **MongoDB Community** installed locally on port `27017`
+  - **MongoDB Atlas** cluster (for shared/cloud development and production deployment)
 
 ## First-time setup
 
 ```powershell
-npm run setup                     # install + build everything
-Copy-Item .env.example .env       # then put your MongoDB URI in MONGODB_URI
+npm run setup                     # install dependencies + build all workspaces
+Copy-Item .env.example .env       # defaults to local MongoDB (mongodb://127.0.0.1:27017)
+docker compose up -d              # start persistent local MongoDB (skip if using Atlas or local mongod)
 ```
+
+> **Using MongoDB Atlas?** Replace `MONGODB_URI` in `.env` with your Atlas connection string and allow only your IP address (or Render outbound IPs in production) under Atlas Network Access. Never commit `.env`.
 
 ## Run
 
