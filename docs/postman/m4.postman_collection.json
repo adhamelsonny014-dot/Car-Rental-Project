@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "CS425 Car Rental — Member 4 (Maintenance & Telemetry)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8080" },
+    { "key": "telemetryDirect", "value": "http://localhost:3009" },
+    { "key": "token", "value": "" },
+    { "key": "internalSecret", "value": "" },
+    { "key": "vehicleId", "value": "65f000000000000000000001" },
+    { "key": "taskId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Maintenance Health",
+          "request": { "method": "GET", "url": "{{gateway}}/api/maintenance/health" }
+        },
+        {
+          "name": "Telemetry Health",
+          "request": { "method": "GET", "url": "{{gateway}}/api/telemetry/health" }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance (Public)",
+      "item": [
+        {
+          "name": "Get Public Fleet Health Stats",
+          "request": { "method": "GET", "url": "{{gateway}}/api/maintenance/public/stats" }
+        },
+        {
+          "name": "Get Public Vehicle Service History",
+          "request": { "method": "GET", "url": "{{gateway}}/api/maintenance/public/vehicles/{{vehicleId}}/history" }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance (Staff/Admin)",
+      "item": [
+        {
+          "name": "Schedule Maintenance Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"type\": \"oil\",\n  \"scheduledFor\": \"2026-12-20T10:00:00.000Z\",\n  \"odometerKm\": 20000,\n  \"notes\": \"Routine 10k oil and filter change\"\n}"
+            },
+            "url": "{{gateway}}/api/maintenance/tasks"
+          }
+        },
+        {
+          "name": "List Maintenance Tasks",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{gateway}}/api/maintenance/tasks?vehicleId={{vehicleId}}"
+          }
+        },
+        {
+          "name": "Update Maintenance Task",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Updated checklist notes\"\n}"
+            },
+            "url": "{{gateway}}/api/maintenance/tasks/{{taskId}}"
+          }
+        },
+        {
+          "name": "Start Maintenance Task (Fleet -> maintenance)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{gateway}}/api/maintenance/tasks/{{taskId}}/start"
+          }
+        },
+        {
+          "name": "Complete Maintenance Task (Fleet -> available)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odometerKm\": 20050,\n  \"notes\": \"Oil changed and road tested\"\n}"
+            },
+            "url": "{{gateway}}/api/maintenance/tasks/{{taskId}}/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Telemetry (Staff/Admin & Internal)",
+      "item": [
+        {
+          "name": "Get Latest Telemetry of Every Vehicle",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{gateway}}/api/telemetry/vehicles"
+          }
+        },
+        {
+          "name": "Get Vehicle Telemetry History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{gateway}}/api/telemetry/vehicles/{{vehicleId}}/history"
+          }
+        },
+        {
+          "name": "Internal: Post Telemetry Reading (Simulator)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-internal-secret", "value": "{{internalSecret}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"lat\": 30.0444,\n  \"lng\": 31.2357,\n  \"speedKmh\": 58,\n  \"fuelPct\": 74,\n  \"odometerKm\": 31000\n}"
+            },
+            "url": "{{telemetryDirect}}/internal/telemetry/readings"
+          }
+        }
+      ]
+    }
+  ]
+}
