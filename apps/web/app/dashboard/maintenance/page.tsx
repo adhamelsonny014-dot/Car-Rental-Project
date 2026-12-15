@@ -23,8 +23,16 @@ interface MaintenanceTask {
   completedAt?: string;
 }
 
-const inputCls = 'rounded border border-black/20 bg-transparent px-2.5 py-1.5 text-sm dark:border-white/25';
-const btnCls = 'rounded bg-foreground px-3 py-1.5 text-sm text-background disabled:opacity-50';
+const inputCls =
+  'rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none';
+const btnCls =
+  'rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-50';
+
+const STATUS_BADGE: Record<TaskStatus, string> = {
+  scheduled: 'bg-blue-500/15 text-blue-400',
+  in_progress: 'bg-amber-500/15 text-amber-400',
+  done: 'bg-emerald-500/15 text-emerald-400',
+};
 
 export default function MaintenanceDashboardPage() {
   const { user } = useAuth();
@@ -36,7 +44,6 @@ export default function MaintenanceDashboardPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Create form state
   const [vehicleId, setVehicleId] = useState('');
   const [type, setType] = useState<TaskType>('inspection');
   const [scheduledFor, setScheduledFor] = useState(() => new Date().toISOString().slice(0, 16));
@@ -58,9 +65,9 @@ export default function MaintenanceDashboardPage() {
 
   if (!isStaff) {
     return (
-      <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Maintenance</h1>
-        <p className="opacity-75">Staff or admin role is required to manage maintenance tasks.</p>
+      <section className="rounded-2xl bg-slate-950 p-6 text-slate-100 ring-1 ring-slate-800">
+        <h1 className="text-2xl font-bold">Maintenance</h1>
+        <p className="mt-2 text-sm text-slate-400">Staff or admin role is required to manage maintenance tasks.</p>
       </section>
     );
   }
@@ -95,23 +102,31 @@ export default function MaintenanceDashboardPage() {
   };
 
   return (
-    <section className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="flex flex-col gap-6 rounded-2xl bg-slate-950 p-6 text-slate-100 shadow-xl ring-1 ring-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
-          <h1 className="text-2xl font-semibold">Maintenance & Inspection Tasks</h1>
-          <p className="text-sm opacity-75">
-            Starting a task sets the vehicle to <code>maintenance</code> in Fleet; completing it sets it back to{' '}
-            <code>available</code>.
+          <h1 className="text-2xl font-bold text-white">Maintenance & Inspection Control</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Starting a task sets the vehicle to <code className="text-amber-400">maintenance</code> in Fleet; completing
+            it sets it back to <code className="text-emerald-400">available</code>.
           </p>
         </div>
-        <Link href="/dashboard/fleet-map" className="rounded border border-current px-3 py-1.5 text-sm">
+        <Link
+          href="/dashboard/fleet-map"
+          className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
+        >
           Open Live Fleet Map
         </Link>
       </div>
 
-      {error && <p className="rounded border border-red-500/40 bg-red-500/10 p-3 text-sm">{error}</p>}
+      {error && (
+        <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>
+      )}
 
-      <form onSubmit={handleCreate} className="grid gap-3 rounded border border-black/10 p-4 sm:grid-cols-2 lg:grid-cols-5 dark:border-white/15">
+      <form
+        onSubmit={handleCreate}
+        className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/90 p-4 sm:grid-cols-2 lg:grid-cols-5"
+      >
         <input
           className={inputCls}
           placeholder="Vehicle ObjectId"
@@ -166,54 +181,62 @@ export default function MaintenanceDashboardPage() {
           value={vehicleFilter}
           onChange={(e) => setVehicleFilter(e.target.value)}
         />
-        <button type="button" onClick={() => loadTasks()} className="rounded border border-current px-3 py-1.5 text-sm">
+        <button
+          type="button"
+          onClick={() => loadTasks()}
+          className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-slate-200 hover:bg-slate-800"
+        >
           Refresh
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded border border-black/10 dark:border-white/15">
+      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/90">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-black/10 bg-black/5 dark:border-white/15 dark:bg-white/5">
+          <thead className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400">
             <tr>
-              <th className="p-3">Vehicle</th>
-              <th className="p-3">Type</th>
-              <th className="p-3">Status</th>
-              <th className="p-3">Scheduled</th>
-              <th className="p-3">Odometer</th>
-              <th className="p-3">Notes</th>
-              <th className="p-3 text-right">Actions</th>
+              <th className="p-3.5">Vehicle</th>
+              <th className="p-3.5">Type</th>
+              <th className="p-3.5">Status</th>
+              <th className="p-3.5">Scheduled</th>
+              <th className="p-3.5">Odometer</th>
+              <th className="p-3.5">Notes</th>
+              <th className="p-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-black/10 dark:divide-white/15">
+          <tbody className="divide-y divide-slate-800">
             {tasks.length === 0 ? (
               <tr>
-                <td colSpan={7} className="p-4 text-center opacity-70">
+                <td colSpan={7} className="p-6 text-center text-slate-400">
                   No maintenance tasks found.
                 </td>
               </tr>
             ) : (
               tasks.map((t) => (
-                <tr key={t.id}>
-                  <td className="p-3 font-mono text-xs">
-                    <Link href={`/service-history/${t.vehicleId}`} className="underline">
+                <tr key={t.id} className="transition hover:bg-slate-800/50">
+                  <td className="p-3.5 font-mono text-xs">
+                    <Link href={`/service-history/${t.vehicleId}`} className="text-blue-400 hover:underline">
                       {t.vehicleId}
                     </Link>
                   </td>
-                  <td className="p-3 capitalize">{t.type}</td>
-                  <td className="p-3">
-                    <span className="rounded bg-black/10 px-2 py-0.5 text-xs dark:bg-white/15">{t.status}</span>
+                  <td className="p-3.5 capitalize text-slate-200">{t.type}</td>
+                  <td className="p-3.5">
+                    <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[t.status]}`}>
+                      {t.status}
+                    </span>
                   </td>
-                  <td className="p-3">{new Date(t.scheduledFor).toLocaleString()}</td>
-                  <td className="p-3">{t.odometerKm !== undefined ? `${t.odometerKm.toLocaleString()} km` : '—'}</td>
-                  <td className="p-3 max-w-xs truncate">{t.notes ?? '—'}</td>
-                  <td className="p-3 text-right">
+                  <td className="p-3.5 text-slate-300">{new Date(t.scheduledFor).toLocaleString()}</td>
+                  <td className="p-3.5 text-slate-300">
+                    {t.odometerKm !== undefined ? `${t.odometerKm.toLocaleString()} km` : '—'}
+                  </td>
+                  <td className="max-w-xs truncate p-3.5 text-slate-400">{t.notes ?? '—'}</td>
+                  <td className="p-3.5 text-right">
                     <div className="flex justify-end gap-2">
                       {t.status === 'scheduled' && (
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => runAction(() => api(`/api/maintenance/tasks/${t.id}/start`, { method: 'PATCH' }))}
-                          className={btnCls}
+                          className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-black hover:bg-amber-400 disabled:opacity-50"
                         >
                           Start
                         </button>
@@ -225,7 +248,7 @@ export default function MaintenanceDashboardPage() {
                           onClick={() =>
                             runAction(() => api(`/api/maintenance/tasks/${t.id}/complete`, { method: 'PATCH', body: {} }))
                           }
-                          className={btnCls}
+                          className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-black hover:bg-emerald-400 disabled:opacity-50"
                         >
                           Complete
                         </button>

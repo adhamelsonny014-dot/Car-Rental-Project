@@ -26,15 +26,22 @@ interface VehicleTelemetry {
   } | null;
 }
 
-// Bounding box covering Greater Cairo for the live SVG map
 const CAIRO_BOUNDS = { minLat: 29.94, maxLat: 30.14, minLng: 31.14, maxLng: 31.42 };
+const CAIRO_LANDMARKS = [
+  { name: 'Zamalek', lat: 30.0609, lng: 31.2197 },
+  { name: 'Tahrir', lat: 30.0444, lng: 31.2357 },
+  { name: 'Heliopolis', lat: 30.091, lng: 31.322 },
+  { name: 'Nasr City', lat: 30.0511, lng: 31.3656 },
+  { name: 'Maadi', lat: 29.9602, lng: 31.2569 },
+  { name: 'Giza', lat: 30.0131, lng: 31.2089 },
+];
 
 function projectCairo(lat: number, lng: number) {
   const x = ((lng - CAIRO_BOUNDS.minLng) / (CAIRO_BOUNDS.maxLng - CAIRO_BOUNDS.minLng)) * 100;
   const y = (1 - (lat - CAIRO_BOUNDS.minLat) / (CAIRO_BOUNDS.maxLat - CAIRO_BOUNDS.minLat)) * 100;
   return {
-    x: Math.min(96, Math.max(4, x)),
-    y: Math.min(96, Math.max(4, y)),
+    x: Math.min(95, Math.max(5, x)),
+    y: Math.min(95, Math.max(5, y)),
   };
 }
 
@@ -50,7 +57,6 @@ export default function FleetMapDashboardPage() {
 
   useEffect(() => {
     if (!isStaff) return;
-
     let active = true;
 
     api<VehicleTelemetry[]>('/api/telemetry/vehicles')
@@ -95,9 +101,9 @@ export default function FleetMapDashboardPage() {
 
   if (!isStaff) {
     return (
-      <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Live Fleet Map</h1>
-        <p className="opacity-75">Staff or admin role is required to view live fleet telemetry.</p>
+      <section className="rounded-2xl bg-slate-950 p-6 text-slate-100 ring-1 ring-slate-800">
+        <h1 className="text-2xl font-bold">Live Fleet Map</h1>
+        <p className="mt-2 text-sm text-slate-400">Staff or admin role is required to view live fleet telemetry.</p>
       </section>
     );
   }
@@ -113,37 +119,58 @@ export default function FleetMapDashboardPage() {
   };
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="flex flex-col gap-6 rounded-2xl bg-slate-950 p-6 text-slate-100 shadow-xl ring-1 ring-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
-          <h1 className="text-2xl font-semibold">Live Fleet GPS Map (Cairo)</h1>
-          <p className="text-sm opacity-75">
-            WebSocket status:{' '}
-            <span className={wsStatus === 'connected' ? 'font-medium text-emerald-600 dark:text-emerald-400' : 'font-medium text-amber-600'}>
-              {wsStatus}
-            </span>{' '}
-            · {list.length} active vehicle{list.length === 1 ? '' : 's'}
-          </p>
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-block h-2.5 w-2.5 rounded-full ${
+                wsStatus === 'connected' ? 'animate-pulse bg-emerald-400' : 'bg-amber-400'
+              }`}
+            />
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              WebSocket {wsStatus} · {list.length} active vehicle{list.length === 1 ? '' : 's'}
+            </span>
+          </div>
+          <h1 className="mt-1 text-2xl font-bold text-white">Live Fleet GPS Telemetry (Cairo)</h1>
         </div>
-        <Link href="/dashboard/maintenance" className="rounded border border-current px-3 py-1.5 text-sm">
+        <Link
+          href="/dashboard/maintenance"
+          className="rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-500"
+        >
           Maintenance Tasks
         </Link>
       </div>
 
-      {error && <p className="rounded border border-red-500/40 bg-red-500/10 p-3 text-sm">{error}</p>}
+      {error && (
+        <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <div className="relative h-96 overflow-hidden rounded border border-black/15 bg-slate-950 text-white dark:border-white/20">
-          {/* Cairo coordinate grid */}
-          <svg className="h-full w-full opacity-25" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <div className="relative h-[420px] overflow-hidden rounded-xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 shadow-inner">
+          <svg className="h-full w-full opacity-20" viewBox="0 0 100 100" preserveAspectRatio="none">
             {[20, 40, 60, 80].map((p) => (
               <g key={p}>
-                <line x1={p} y1={0} x2={p} y2={100} stroke="currentColor" strokeWidth="0.2" />
-                <line x1={0} y1={p} x2={100} y2={p} stroke="currentColor" strokeWidth="0.2" />
+                <line x1={p} y1={0} x2={p} y2={100} stroke="#64748b" strokeWidth="0.25" />
+                <line x1={0} y1={p} x2={100} y2={p} stroke="#64748b" strokeWidth="0.25" />
               </g>
             ))}
           </svg>
-          <div className="pointer-events-none absolute left-3 top-2 text-xs text-white/60">
+
+          {CAIRO_LANDMARKS.map((lm) => {
+            const { x, y } = projectCairo(lm.lat, lm.lng);
+            return (
+              <div
+                key={lm.name}
+                style={{ left: `${x}%`, top: `${y}%` }}
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-[10px] font-medium uppercase tracking-wider text-slate-600"
+              >
+                • {lm.name}
+              </div>
+            );
+          })}
+
+          <div className="pointer-events-none absolute left-3 top-2.5 rounded bg-slate-900/80 px-2 py-1 text-[11px] text-slate-400">
             Cairo Metro Grid (29.94°N–30.14°N, 31.14°E–31.42°E)
           </div>
 
@@ -156,8 +183,10 @@ export default function FleetMapDashboardPage() {
                 type="button"
                 onClick={() => toggleTrack(v.vehicleId)}
                 style={{ left: `${x}%`, top: `${y}%` }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-2 py-1 text-xs font-medium shadow transition-all duration-700 ${
-                  isTracked ? 'z-20 scale-110 bg-amber-400 text-black ring-4 ring-amber-400/40' : 'z-10 bg-emerald-500 text-black hover:scale-105'
+                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-xs font-semibold shadow-lg transition-all duration-700 ${
+                  isTracked
+                    ? 'z-20 scale-110 bg-amber-400 text-black ring-4 ring-amber-400/40'
+                    : 'z-10 bg-emerald-500 text-black hover:scale-105'
                 }`}
                 title={`${v.vehicle ? `${v.vehicle.make} ${v.vehicle.model}` : v.vehicleId} · ${v.speedKmh} km/h`}
               >
@@ -167,20 +196,22 @@ export default function FleetMapDashboardPage() {
           })}
 
           {list.length === 0 && (
-            <div className="absolute inset-0 flex items-center justify-center text-sm text-white/60">
+            <div className="absolute inset-0 flex items-center justify-center text-sm text-slate-400">
               Waiting for telemetry readings… Run the simulator script to stream live coordinates.
             </div>
           )}
         </div>
 
-        <div className="flex flex-col gap-3 rounded border border-black/10 p-4 dark:border-white/15">
+        <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/90 p-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">{tracked ? `Tracking ${tracked.vehicleId.slice(-6)}` : 'Live Vehicles'}</h2>
+            <h2 className="font-semibold text-white">
+              {tracked ? `Tracking ···${tracked.vehicleId.slice(-6)}` : 'Live Vehicles'}
+            </h2>
             {tracked && (
               <button
                 type="button"
                 onClick={() => toggleTrack(tracked.vehicleId)}
-                className="rounded border border-current px-2 py-0.5 text-xs"
+                className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
               >
                 Untrack
               </button>
@@ -188,12 +219,16 @@ export default function FleetMapDashboardPage() {
           </div>
 
           {tracked && (
-            <div className="rounded bg-amber-500/10 p-3 text-xs">
-              <div className="font-semibold">
-                {tracked.vehicle ? `${tracked.vehicle.make} ${tracked.vehicle.model} (${tracked.vehicle.status})` : tracked.vehicleId}
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs">
+              <div className="font-semibold text-amber-300">
+                {tracked.vehicle
+                  ? `${tracked.vehicle.make} ${tracked.vehicle.model} (${tracked.vehicle.status})`
+                  : tracked.vehicleId}
               </div>
-              <div className="mt-1 grid grid-cols-2 gap-1">
-                <span>Lat/Lng: {tracked.lat.toFixed(4)}, {tracked.lng.toFixed(4)}</span>
+              <div className="mt-1.5 grid grid-cols-2 gap-1 text-slate-300">
+                <span>
+                  Coords: {tracked.lat.toFixed(4)}, {tracked.lng.toFixed(4)}
+                </span>
                 <span>Speed: {tracked.speedKmh} km/h</span>
                 <span>Fuel: {tracked.fuelPct}%</span>
                 <span>Odometer: {tracked.odometerKm.toLocaleString()} km</span>
@@ -201,26 +236,28 @@ export default function FleetMapDashboardPage() {
             </div>
           )}
 
-          <div className="flex max-h-72 flex-col gap-2 overflow-y-auto">
+          <div className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
             {list.map((v) => (
               <div
                 key={v.vehicleId}
-                className={`flex items-center justify-between rounded border p-2.5 text-xs ${
-                  trackedId === v.vehicleId ? 'border-amber-500 bg-amber-500/5' : 'border-black/10 dark:border-white/15'
+                className={`flex items-center justify-between rounded-lg border p-3 text-xs transition ${
+                  trackedId === v.vehicleId
+                    ? 'border-amber-500/60 bg-amber-500/10'
+                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                 }`}
               >
                 <div>
-                  <div className="font-medium">
-                    {v.vehicle ? `${v.vehicle.make} ${v.vehicle.model}` : `Vehicle ${v.vehicleId.slice(-6)}`}
+                  <div className="font-semibold text-white">
+                    {v.vehicle ? `${v.vehicle.make} ${v.vehicle.model}` : `Vehicle ···${v.vehicleId.slice(-6)}`}
                   </div>
-                  <div className="opacity-70">
+                  <div className="mt-0.5 text-slate-400">
                     {v.speedKmh} km/h · Fuel {v.fuelPct}% · {v.odometerKm.toLocaleString()} km
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => toggleTrack(v.vehicleId)}
-                  className="rounded border border-current px-2 py-1"
+                  className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-200 hover:bg-slate-800"
                 >
                   {trackedId === v.vehicleId ? 'Untrack' : 'Track'}
                 </button>
