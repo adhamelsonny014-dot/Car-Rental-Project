@@ -5,3 +5,6 @@ dist
 coverage
 atlas-credentials.env
 project requirements and plan/
+
+.vercel
+.env*

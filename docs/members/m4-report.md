@@ -99,7 +99,10 @@ Example (`POST /api/maintenance/tasks`):
 - `TELEMETRY_SERVICE_URL` (used by `simulate.js`)
 
 ## 10. Deployment & Local Verification
-- **Online URLs:** *(Add Render URLs for `maintenance-service` and `telemetry-service` and Vercel frontend URL once deployed)*
+- **Online URLs (Vercel):**
+  - `maintenance-service`: `https://car-rental-maintenance.vercel.app` (health: `https://car-rental-maintenance.vercel.app/health`)
+  - `telemetry-service`: `https://car-rental-telemetry.vercel.app` (health: `https://car-rental-telemetry.vercel.app/health`)
+  - Gateway env vars to set: `MAINTENANCE_SERVICE_URL=https://car-rental-maintenance.vercel.app`, `TELEMETRY_SERVICE_URL=https://car-rental-telemetry.vercel.app`
 - **Local run:**
   ```bash
   npm run dev -- gateway auth fleet maintenance telemetry web
