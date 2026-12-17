@@ -108,4 +108,8 @@ Example (`POST /api/maintenance/tasks`):
   npm run dev -- gateway auth fleet maintenance telemetry web
   node services/telemetry-service/scripts/simulate.js
   ```
-- **Unit tests:** `npm --workspace=@app/maintenance-service test` and `npm --workspace=@app/telemetry-service test`
+- **Unit tests:** `npm --workspace=@app/maintenance-service test` (`6/6` passed) and `npm --workspace=@app/telemetry-service test` (`2/2` passed)
+- **Screenshots:**
+  - Fleet Health (ISR 120s): ![Fleet Health](screenshots/m4-fleet-health.png)
+  - Live Fleet GPS Map (WebSockets + CSR): ![Live Fleet Map](screenshots/m4-fleet-map.jpg)
+  - Maintenance & Inspection Control (CSR): ![Maintenance Dashboard](screenshots/m4-maintenance.png)
