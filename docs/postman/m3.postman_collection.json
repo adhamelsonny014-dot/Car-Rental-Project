@@ -1,0 +1,597 @@
+{
+  "info": {
+    "name": "Member 3: Payments & Invoices",
+    "description": "Run \"Login as admin\" first, then the requests top to bottom: they save paymentId and invoiceId for the next ones. /internal requests go straight to the service ports with internalSecret (INTERNAL_SECRET from .env). Webhook requests need webhookSecret (PAYMENT_WEBHOOK_SECRET from .env). The simulated provider confirms a payment about 3 seconds after you create it, so wait a few seconds before the GET requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "paymentsUrl",
+      "value": "http://localhost:3006"
+    },
+    {
+      "key": "invoicesUrl",
+      "value": "http://localhost:3007"
+    },
+    {
+      "key": "internalSecret",
+      "value": ""
+    },
+    {
+      "key": "webhookSecret",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@carrental.test"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": "test-booking-1"
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "paymentAmount",
+      "value": "900"
+    },
+    {
+      "key": "paymentId",
+      "value": ""
+    },
+    {
+      "key": "invoiceId",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Login as admin (saves token and user id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.collectionVariables.set('accessToken', d.accessToken);",
+              "pm.collectionVariables.set('customerId', d.user.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Health: payments",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/payments/health"
+      }
+    },
+    {
+      "name": "Health: invoices",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/invoices/health"
+      }
+    },
+    {
+      "name": "Internal: create deposit (booking calls this)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "const d = pm.response.json().data;",
+              "pm.test('pending', () => pm.expect(d.status).to.eql('pending'));",
+              "pm.collectionVariables.set('paymentId', d.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-internal-secret",
+            "value": "{{internalSecret}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"customerId\": \"{{customerId}}\",\n  \"amount\": 900\n}"
+        },
+        "url": "{{paymentsUrl}}/internal/payments/deposits"
+      }
+    },
+    {
+      "name": "Internal: same deposit again returns the same payment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "pm.test('same id', () => pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get('paymentId')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-internal-secret",
+            "value": "{{internalSecret}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"customerId\": \"{{customerId}}\",\n  \"amount\": 900\n}"
+        },
+        "url": "{{paymentsUrl}}/internal/payments/deposits"
+      }
+    },
+    {
+      "name": "Internal: create charge (insurance / claims call this)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-internal-secret",
+            "value": "{{internalSecret}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"customerId\": \"{{customerId}}\",\n  \"amount\": 250,\n  \"reason\": \"Child seat add-on\"\n}"
+        },
+        "url": "{{paymentsUrl}}/internal/payments/charges"
+      }
+    },
+    {
+      "name": "Internal: charge that the provider declines (reason contains \"fail\")",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-internal-secret",
+            "value": "{{internalSecret}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"customerId\": \"{{customerId}}\",\n  \"amount\": 100,\n  \"reason\": \"Simulate fail\"\n}"
+        },
+        "url": "{{paymentsUrl}}/internal/payments/charges"
+      }
+    },
+    {
+      "name": "Internal: payments of a booking (loyalty calls this)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-internal-secret",
+            "value": "{{internalSecret}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{paymentsUrl}}/internal/payments?bookingId={{bookingId}}"
+      }
+    },
+    {
+      "name": "Validation error: amount must be a whole number",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));",
+              "pm.test('VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-internal-secret",
+            "value": "{{internalSecret}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingId\": \"x\",\n  \"customerId\": \"y\",\n  \"amount\": 10.5\n}"
+        },
+        "url": "{{paymentsUrl}}/internal/payments/deposits"
+      }
+    },
+    {
+      "name": "Internal call without the secret is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{paymentsUrl}}/internal/payments?bookingId={{bookingId}}"
+      }
+    },
+    {
+      "name": "My payments (admin: all)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/payments"
+      }
+    },
+    {
+      "name": "One payment (wait ~3 s: status becomes captured)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/payments/{{paymentId}}"
+      }
+    },
+    {
+      "name": "My invoices (saves invoiceId)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "if (d.length) pm.collectionVariables.set('invoiceId', d[0].id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/invoices"
+      }
+    },
+    {
+      "name": "One invoice (itemized receipt)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/invoices/{{invoiceId}}"
+      }
+    },
+    {
+      "name": "Tax rates (public, no token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/invoices/tax-rates"
+      }
+    },
+    {
+      "name": "Webhook: WRONG signature gives 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-signature",
+            "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"x:capture\",\n  \"type\": \"deposit.captured\",\n  \"paymentId\": \"{{paymentId}}\",\n  \"amount\": 900,\n  \"at\": \"2026-01-01T00:00:00.000Z\"\n}"
+        },
+        "url": "{{baseUrl}}/api/webhooks/payments"
+      }
+    },
+    {
+      "name": "Webhook: valid signed event (send it twice: the second answer says duplicate)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const id = pm.collectionVariables.get('paymentId');",
+              "const body = JSON.stringify({ id: id + ':capture', type: 'deposit.captured', paymentId: id, amount: Number(pm.collectionVariables.get('paymentAmount')), at: new Date().toISOString() });",
+              "pm.variables.set('webhookBody', body);",
+              "pm.variables.set('signature', CryptoJS.HmacSHA256(body, pm.collectionVariables.get('webhookSecret')).toString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-signature",
+            "value": "{{signature}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{webhookBody}}"
+        },
+        "url": "{{baseUrl}}/api/webhooks/payments"
+      }
+    },
+    {
+      "name": "Internal: refund the booking (booking calls this on cancel)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-internal-secret",
+            "value": "{{internalSecret}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingId\": \"{{bookingId}}\"\n}"
+        },
+        "url": "{{paymentsUrl}}/internal/payments/refunds"
+      }
+    }
+  ]
+}
