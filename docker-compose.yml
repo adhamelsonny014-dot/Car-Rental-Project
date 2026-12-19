@@ -1,0 +1,25 @@
+# Local development infrastructure for the Car Rental Platform.
+# Starts a persistent MongoDB 7 instance on port 27017 so every microservice
+# can connect using the default MONGODB_URI in .env.example (mongodb://127.0.0.1:27017).
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: car-rental-mongo
+    # Automatically restart the database after a reboot unless explicitly stopped.
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      # Named volume ensures database data persists across container restarts/recreations.
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  # Persistent storage managed by Docker for all service databases (auth_db, fleet_db, etc.).
+  mongo_data:
