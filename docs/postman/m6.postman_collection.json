@@ -1,0 +1,1140 @@
+{
+  "info": {
+    "name": "Member 6: Reviews & Loyalty",
+    "description": "Run folder 0 first (creates a fresh customer, logs in as customer and admin). Then run folders 1 and 2 top to bottom: they save vehicleId, branchId, reviewId and alertId for the next requests. (internal) requests go straight to the service ports with internalSecret (set it to INTERNAL_SECRET from .env). Until Member 2 (Booking) and Member 3 (Payments) are deployed, the loyalty and reviews services use sample stubs: every booking is completed and paid, and the trip total is the last 4 hex digits of the booking id (...0064 = 100 EGP, ...1388 = 5000 EGP, ...3a98 = 15000 EGP).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "reviewsUrl",
+      "value": "http://localhost:3012"
+    },
+    {
+      "key": "loyaltyUrl",
+      "value": "http://localhost:3013"
+    },
+    {
+      "key": "internalSecret",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@carrental.test"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "customerEmail",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "bookingIdSmall",
+      "value": "6750f0c2a1b2c3d4e5f60064"
+    },
+    {
+      "key": "bookingIdBig",
+      "value": "6750f0c2a1b2c3d4e5f61388"
+    },
+    {
+      "key": "bookingIdGold",
+      "value": "6750f0c2a1b2c3d4e5f63a98"
+    },
+    {
+      "key": "vehicleId",
+      "value": ""
+    },
+    {
+      "key": "branchId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "alertId",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "0. Setup",
+      "item": [
+        {
+          "name": "Sign up a new customer (saves email)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/signup",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"m6.customer.{{$timestamp}}@example.com\",\n  \"password\": \"Passw0rd!\",\n  \"name\": \"Member Six Customer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creates a fresh customer so loyalty points start at 0. The email is saved in {{customerEmail}} (and the password is Passw0rd!)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('customerEmail', pm.response.json().data.user.email);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as the customer (saves token + id)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"Passw0rd!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('customerToken', pm.response.json().data.accessToken);",
+                  "pm.collectionVariables.set('customerId', pm.response.json().data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as admin (saves token)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('accessToken', pm.response.json().data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reviews health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/health",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('database up', () => pm.expect(pm.response.json().data.database).to.eql('up'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Loyalty health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/loyalty/health",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('database up', () => pm.expect(pm.response.json().data.database).to.eql('up'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Reviews (through the gateway)",
+      "item": [
+        {
+          "name": "POST /reviews: customer reviews a completed trip",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdBig}}\",\n  \"carRating\": 5,\n  \"branchRating\": 4,\n  \"comment\": \"Clean car, fast pickup.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Without Booking (Member 2) deployed, BOOKING_SERVICE_URL is unset and the reviews service answers with a sample completed booking owned by the caller. Once Booking is connected, use the id of a real completed booking of this customer."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('reviewId', pm.response.json().data.id);",
+                  "pm.test('one review per trip: car and branch come from the booking', () => { const d = pm.response.json().data; pm.expect(d.bookingId).to.eql(pm.collectionVariables.get('bookingIdBig')); pm.expect(d.vehicleId).to.be.a('string'); pm.expect(d.branchId).to.be.a('string'); });",
+                  "pm.collectionVariables.set('vehicleId', pm.response.json().data.vehicleId);",
+                  "pm.collectionVariables.set('branchId', pm.response.json().data.branchId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /reviews again for the same trip -> 409 ALREADY_REVIEWED",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdBig}}\",\n  \"carRating\": 1,\n  \"branchRating\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('code', () => pm.expect(pm.response.json().error.code).to.eql('ALREADY_REVIEWED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /reviews with rating 6 -> 400 VALIDATION_ERROR",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdSmall}}\",\n  \"carRating\": 6,\n  \"branchRating\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('code', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /reviews as admin -> 403 (customers only)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdSmall}}\",\n  \"carRating\": 5,\n  \"branchRating\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /reviews without a token -> 401",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdSmall}}\",\n  \"carRating\": 5,\n  \"branchRating\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reviews/vehicles/:vehicleId (public, with average)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/vehicles/{{vehicleId}}?page=1&limit=20",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has average and reviews', () => { const d = pm.response.json().data; pm.expect(d.count).to.be.at.least(1); pm.expect(d.average).to.be.within(1, 5); pm.expect(d.reviews).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reviews/branches/:branchId (public, with average)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/branches/{{branchId}}",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has average', () => pm.expect(pm.response.json().data.count).to.be.at.least(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reviews/top (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/top?limit=5&minReviews=1",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('cars and branches', () => { const d = pm.response.json().data; pm.expect(d.vehicles).to.be.an('array'); pm.expect(d.branches).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reviews/top?limit=0 -> 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/top?limit=0",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reviews/mine (customer)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/mine",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('paginated', () => pm.expect(pm.response.json().meta.total).to.be.at.least(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /reviews/:id as customer -> 403",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/{{reviewId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /reviews/:id as admin (moderation)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/{{reviewId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /reviews/:id again -> 404",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/{{reviewId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(internal) GET summary for Fleet (Member 1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-internal-secret",
+                "value": "{{internalSecret}}"
+              }
+            ],
+            "url": "{{reviewsUrl}}/internal/reviews/vehicles/{{vehicleId}}/summary",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Goes straight to the service port with the internal secret (the gateway never forwards /internal). The review was deleted above, so count is 0 here."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('contract { vehicleId, average, count }', () => { const d = pm.response.json().data; pm.expect(Object.keys(d).sort()).to.eql(['average','count','vehicleId']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Loyalty (through the gateway)",
+      "item": [
+        {
+          "name": "GET /loyalty/me: a new customer has 0 points, bronze",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/loyalty/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('0 points, bronze', () => { const d = pm.response.json().data; pm.expect(d.points).to.eql(0); pm.expect(d.tier).to.eql('bronze'); pm.expect(d.nextTier.tier).to.eql('silver'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /loyalty/feed (SSE): open this in the browser or curl, see the notes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/loyalty/feed?token={{customerToken}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Server-Sent Events: the request never ends. Test it with:  curl -N \"{{baseUrl}}/api/loyalty/feed?token=<customerToken>\"  or open /dashboard/loyalty on the website. Leave it open, then run requests 2.3 to 2.5 below: events points.earned, alert and tier.upgraded appear instantly, a heartbeat every 10 s."
+          }
+        },
+        {
+          "name": "(internal) trip-completed: small trip, 10 points",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-internal-secret",
+                "value": "{{internalSecret}}"
+              }
+            ],
+            "url": "{{loyaltyUrl}}/internal/loyalty/trip-completed",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdSmall}}\",\n  \"customerId\": \"{{customerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Stub rule (until Booking exists): the trip total is the last 4 hex digits of the booking id, so ...0064 = 100 EGP = 10 points."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('10 points, bronze', () => { const d = pm.response.json().data; pm.expect(d.pointsAwarded).to.eql(10); pm.expect(d.tier).to.eql('bronze'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(internal) trip-completed: 5000 EGP -> +500 points, SILVER (tier banner)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-internal-secret",
+                "value": "{{internalSecret}}"
+              }
+            ],
+            "url": "{{loyaltyUrl}}/internal/loyalty/trip-completed",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdBig}}\",\n  \"customerId\": \"{{customerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('500 points, silver', () => { const d = pm.response.json().data; pm.expect(d.pointsAwarded).to.eql(500); pm.expect(d.tier).to.eql('silver'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(internal) trip-completed again for the same booking: same answer, no extra points",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-internal-secret",
+                "value": "{{internalSecret}}"
+              }
+            ],
+            "url": "{{loyaltyUrl}}/internal/loyalty/trip-completed",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdBig}}\",\n  \"customerId\": \"{{customerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('idempotent', () => { const d = pm.response.json().data; pm.expect(d.pointsAwarded).to.eql(500); pm.expect(d.tier).to.eql('silver'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(internal) trip-completed: 15000 EGP -> +1500 points, GOLD",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-internal-secret",
+                "value": "{{internalSecret}}"
+              }
+            ],
+            "url": "{{loyaltyUrl}}/internal/loyalty/trip-completed",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdGold}}\",\n  \"customerId\": \"{{customerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('gold', () => pm.expect(pm.response.json().data.tier).to.eql('gold'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /loyalty/me: 2010 points, gold, history newest first",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/loyalty/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('2010 points, gold, 3 history lines', () => { const d = pm.response.json().data; pm.expect(d.points).to.eql(2010); pm.expect(d.tier).to.eql('gold'); pm.expect(d.nextTier).to.eql(null); pm.expect(d.history).to.have.length(3); pm.expect(d.history[0].points).to.eql(1500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /loyalty/me/alerts (newest first, saves one id)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/loyalty/me/alerts?unread=true",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has unread alerts', () => pm.expect(pm.response.json().data.length).to.be.at.least(1));",
+                  "pm.collectionVariables.set('alertId', pm.response.json().data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /loyalty/me/alerts/:id/read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/loyalty/me/alerts/{{alertId}}/read",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('read', () => pm.expect(pm.response.json().data.read).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH someone else's / unknown alert -> 404",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/loyalty/me/alerts/6750f0c2a1b2c3d4e5f6ffff/read",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /loyalty/me as admin -> 403 (customers only)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/loyalty/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /loyalty/me without a token -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/loyalty/me",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(internal) POST /notifications (alert pushed live)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-internal-secret",
+                "value": "{{internalSecret}}"
+              }
+            ],
+            "url": "{{loyaltyUrl}}/internal/notifications",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{customerId}}\",\n  \"type\": \"demo\",\n  \"title\": \"Hello from Postman\",\n  \"message\": \"This alert appears instantly on the dashboard.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(internal) trip-completed with an extra field -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-internal-secret",
+                "value": "{{internalSecret}}"
+              }
+            ],
+            "url": "{{loyaltyUrl}}/internal/loyalty/trip-completed",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdSmall}}\",\n  \"customerId\": \"{{customerId}}\",\n  \"total\": 99999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(internal) without the internal secret -> 403",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{loyaltyUrl}}/internal/loyalty/trip-completed",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingIdSmall}}\",\n  \"customerId\": \"{{customerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
