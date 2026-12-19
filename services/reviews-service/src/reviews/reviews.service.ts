@@ -85,7 +85,7 @@ export class ReviewsService {
 
   private async rating(field: 'vehicleId' | 'branchId', ratingField: 'carRating' | 'branchRating', id: string): Promise<Rating> {
     const [row] = await this.model.aggregate<{ average: number; count: number }>([
-      { $match: { [field]: id } },
+      { $match: { [field]: String(id) } }, // ParseObjectIdPipe gives an ObjectId; aggregate does not cast it to the stored string
       { $group: { _id: null, average: { $avg: `$${ratingField}` }, count: { $sum: 1 } } },
     ]);
     return { average: row ? round2(row.average) : 0, count: row?.count ?? 0 };
