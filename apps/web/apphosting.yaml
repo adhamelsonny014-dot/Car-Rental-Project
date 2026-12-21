@@ -1,0 +1,13 @@
+# Firebase App Hosting settings for the website. The backend's root directory is apps/web (this monorepo folder).
+# The gateway and services run on Render (render.yaml at the repo root).
+runConfig:
+  minInstances: 0 # scale to zero when nobody visits (cheapest)
+  maxInstances: 2
+
+env:
+  # Baked into the browser code at build time, and used by server-rendered pages at runtime.
+  - variable: NEXT_PUBLIC_GATEWAY_URL
+    value: https://cs425cr-gateway.onrender.com
+    availability:
+      - BUILD
+      - RUNTIME

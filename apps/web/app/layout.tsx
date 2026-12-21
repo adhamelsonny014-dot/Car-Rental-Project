@@ -41,13 +41,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           <Nav />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-          <footer className="border-t border-black/10 dark:border-white/15">
-            <div className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-4 py-4 text-sm opacity-80">
-              {FOOTER.map(([href, label]) => (
-                <Link key={href} href={href} className="hover:underline">
-                  {label}
-                </Link>
-              ))}
+          <footer className="border-t border-line">
+            <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <nav aria-label="Information" className="flex flex-wrap gap-x-5 gap-y-2">
+                {FOOTER.map(([href, label]) => (
+                  <Link key={href} href={href} className="text-muted hover:text-foreground">
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+              <p className="text-xs text-muted">CS425 Car Rental · Cairo</p>
             </div>
           </footer>
         </AuthProvider>

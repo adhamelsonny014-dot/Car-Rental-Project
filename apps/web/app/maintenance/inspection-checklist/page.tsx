@@ -57,14 +57,14 @@ const CHECKLIST_SECTIONS = [
 
 export default function InspectionChecklistPage() {
   return (
-    <section className="flex flex-col gap-6 rounded-2xl bg-slate-950 p-6 text-slate-100 shadow-xl ring-1 ring-slate-800 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
+    <section className="flex flex-col gap-6 rounded-2xl bg-white p-6 text-slate-900 shadow-xl ring-1 ring-slate-200 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <span className="inline-block rounded-full bg-blue-500/15 px-3 py-1 text-xs font-medium text-blue-400">
+          <span className="inline-block rounded-full bg-blue-500/15 px-3 py-1 text-xs font-medium text-blue-700">
             16-Point Safety Standard
           </span>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-white">Standard Vehicle Inspection Checklist</h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-400">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Standard Vehicle Inspection Checklist</h1>
+          <p className="mt-1 max-w-2xl text-sm text-slate-600">
             Every vehicle in our fleet goes through this 16-point inspection every 10,000 km or whenever a maintenance
             task is opened.
           </p>
@@ -81,24 +81,24 @@ export default function InspectionChecklistPage() {
         {CHECKLIST_SECTIONS.map((section) => (
           <div
             key={section.category}
-            className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/90 p-5 shadow-md transition hover:border-slate-700"
+            className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-md transition hover:border-slate-300"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-xs font-mono text-blue-400">SECTION {section.code}</div>
-                <h2 className="mt-0.5 text-xl font-semibold text-white">{section.category}</h2>
-                <p className="text-xs text-slate-400">{section.interval}</p>
+                <div className="text-xs font-mono text-blue-700">SECTION {section.code}</div>
+                <h2 className="mt-0.5 text-xl font-semibold text-slate-900">{section.category}</h2>
+                <p className="text-xs text-slate-600">{section.interval}</p>
               </div>
-              <span className="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300">
+              <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                 {section.badge}
               </span>
             </div>
-            <ul className="flex flex-col gap-2.5 text-sm text-slate-300">
+            <ul className="flex flex-col gap-2.5 text-sm text-slate-700">
               {section.items.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-emerald-500/20 text-[10px] font-bold text-emerald-400"
+                    className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-emerald-500/20 text-[10px] font-bold text-emerald-700"
                   >
                     ✓
                   </span>

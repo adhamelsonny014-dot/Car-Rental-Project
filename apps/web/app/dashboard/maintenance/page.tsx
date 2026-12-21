@@ -24,14 +24,14 @@ interface MaintenanceTask {
 }
 
 const inputCls =
-  'rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none';
+  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:border-blue-500 focus:outline-none';
 const btnCls =
   'rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-50';
 
 const STATUS_BADGE: Record<TaskStatus, string> = {
-  scheduled: 'bg-blue-500/15 text-blue-400',
-  in_progress: 'bg-amber-500/15 text-amber-400',
-  done: 'bg-emerald-500/15 text-emerald-400',
+  scheduled: 'bg-blue-500/15 text-blue-700',
+  in_progress: 'bg-amber-500/15 text-amber-700',
+  done: 'bg-emerald-500/15 text-emerald-700',
 };
 
 export default function MaintenanceDashboardPage() {
@@ -65,9 +65,9 @@ export default function MaintenanceDashboardPage() {
 
   if (!isStaff) {
     return (
-      <section className="rounded-2xl bg-slate-950 p-6 text-slate-100 ring-1 ring-slate-800">
+      <section className="rounded-2xl bg-white p-6 text-slate-900 ring-1 ring-slate-200">
         <h1 className="text-2xl font-bold">Maintenance</h1>
-        <p className="mt-2 text-sm text-slate-400">Staff or admin role is required to manage maintenance tasks.</p>
+        <p className="mt-2 text-sm text-slate-600">Staff or admin role is required to manage maintenance tasks.</p>
       </section>
     );
   }
@@ -102,30 +102,30 @@ export default function MaintenanceDashboardPage() {
   };
 
   return (
-    <section className="flex flex-col gap-6 rounded-2xl bg-slate-950 p-6 text-slate-100 shadow-xl ring-1 ring-slate-800">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+    <section className="flex flex-col gap-6 rounded-2xl bg-white p-6 text-slate-900 shadow-xl ring-1 ring-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <h1 className="text-2xl font-bold text-white">Maintenance & Inspection Control</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Starting a task sets the vehicle to <code className="text-amber-400">maintenance</code> in Fleet; completing
-            it sets it back to <code className="text-emerald-400">available</code>.
+          <h1 className="text-2xl font-bold text-slate-900">Maintenance & Inspection Control</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Starting a task sets the vehicle to <code className="text-amber-700">maintenance</code> in Fleet; completing
+            it sets it back to <code className="text-emerald-700">available</code>.
           </p>
         </div>
         <Link
           href="/dashboard/fleet-map"
-          className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
+          className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100"
         >
           Open Live Fleet Map
         </Link>
       </div>
 
       {error && (
-        <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>
+        <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700">{error}</p>
       )}
 
       <form
         onSubmit={handleCreate}
-        className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/90 p-4 sm:grid-cols-2 lg:grid-cols-5"
+        className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5"
       >
         <input
           className={inputCls}
@@ -184,15 +184,15 @@ export default function MaintenanceDashboardPage() {
         <button
           type="button"
           onClick={() => loadTasks()}
-          className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-slate-200 hover:bg-slate-800"
+          className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 hover:bg-slate-100"
         >
           Refresh
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/90">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400">
+          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-600">
             <tr>
               <th className="p-3.5">Vehicle</th>
               <th className="p-3.5">Type</th>
@@ -206,29 +206,29 @@ export default function MaintenanceDashboardPage() {
           <tbody className="divide-y divide-slate-800">
             {tasks.length === 0 ? (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-slate-400">
+                <td colSpan={7} className="p-6 text-center text-slate-600">
                   No maintenance tasks found.
                 </td>
               </tr>
             ) : (
               tasks.map((t) => (
-                <tr key={t.id} className="transition hover:bg-slate-800/50">
+                <tr key={t.id} className="transition hover:bg-slate-100">
                   <td className="p-3.5 font-mono text-xs">
-                    <Link href={`/service-history/${t.vehicleId}`} className="text-blue-400 hover:underline">
+                    <Link href={`/service-history/${t.vehicleId}`} className="text-blue-700 hover:underline">
                       {t.vehicleId}
                     </Link>
                   </td>
-                  <td className="p-3.5 capitalize text-slate-200">{t.type}</td>
+                  <td className="p-3.5 capitalize text-slate-800">{t.type}</td>
                   <td className="p-3.5">
                     <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[t.status]}`}>
                       {t.status}
                     </span>
                   </td>
-                  <td className="p-3.5 text-slate-300">{new Date(t.scheduledFor).toLocaleString()}</td>
-                  <td className="p-3.5 text-slate-300">
+                  <td className="p-3.5 text-slate-700">{new Date(t.scheduledFor).toLocaleString()}</td>
+                  <td className="p-3.5 text-slate-700">
                     {t.odometerKm !== undefined ? `${t.odometerKm.toLocaleString()} km` : '—'}
                   </td>
-                  <td className="max-w-xs truncate p-3.5 text-slate-400">{t.notes ?? '—'}</td>
+                  <td className="max-w-xs truncate p-3.5 text-slate-600">{t.notes ?? '—'}</td>
                   <td className="p-3.5 text-right">
                     <div className="flex justify-end gap-2">
                       {t.status === 'scheduled' && (

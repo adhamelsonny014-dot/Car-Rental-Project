@@ -39,6 +39,15 @@ export const CATEGORIES: { value: Category; label: string }[] = [
   { value: 'van', label: 'Van' },
 ];
 
+/** Label shown to customers for each status. */
+export const STATUS_LABEL: Record<VehicleStatus, string> = {
+  available: 'Available',
+  reserved: 'Reserved',
+  rented: 'Rented',
+  maintenance: 'In maintenance',
+  out_of_service: 'Out of service',
+};
+
 export const STATUSES: VehicleStatus[] = ['available', 'reserved', 'rented', 'maintenance', 'out_of_service'];
 
 /** Same rules as fleet-service (vehicle-status.ts): the dashboard only offers allowed changes. */

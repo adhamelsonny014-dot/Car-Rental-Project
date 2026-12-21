@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { api, apiPage } from '@/lib/api';
 import { formatEgp, type PricingQuote } from '../bookings/booking-types';
+import { carPhotos } from '../cars/car-photos';
 import { CATEGORIES, type Branch, type Category, type Vehicle } from '../cars/fleet-types';
 import { BookButton } from './book-button';
 
@@ -154,6 +155,15 @@ export default async function SearchPage({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {quotedCars.map(({ car, quote }) => (
             <div key={car.id} className="flex flex-col gap-3 rounded-xl border border-black/10 p-5 transition-colors hover:border-black/30 dark:border-white/15 dark:hover:border-white/35">
+              {carPhotos(car)[0] && (
+                // eslint-disable-next-line @next/next/no-img-element -- same plain img as the cars list (staff URLs from any host)
+                <img
+                  src={carPhotos(car)[0].src}
+                  alt={`${car.make} ${car.model}`}
+                  loading="lazy"
+                  className="aspect-video w-full rounded-lg bg-foreground/5 object-cover"
+                />
+              )}
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded bg-black/5 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide opacity-80 dark:bg-white/10">

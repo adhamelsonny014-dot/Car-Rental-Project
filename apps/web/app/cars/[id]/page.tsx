@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
+import { carPhotos } from '../car-photos';
 import { categoryLabel, egp, type Branch, type Vehicle } from '../fleet-types';
+import { StatusBadge } from '../vehicle-card';
 
 // ISR: built on the first visit, then served from cache and rebuilt in the background at most every 60 s.
 export const revalidate = 60;
@@ -32,6 +34,7 @@ export default async function CarPage({ params }: PageProps<'/cars/[id]'>) {
   if (!data) notFound();
   const { car, branch } = data;
   const rating = car.rating;
+  const photos = carPhotos(car);
 
   return (
     <article className="flex flex-col gap-6">
@@ -45,11 +48,21 @@ export default async function CarPage({ params }: PageProps<'/cars/[id]'>) {
         </p>
       </div>
 
-      {car.imageUrls.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {car.imageUrls.map((src) => (
-            // eslint-disable-next-line @next/next/no-img-element -- staff-entered image URLs from any host
-            <img key={src} src={src} alt={`${car.make} ${car.model}`} className="aspect-video w-full rounded object-cover" />
+      {photos.length > 0 && (
+        <div className={`grid gap-3 ${photos.length > 1 ? 'sm:grid-cols-2' : 'max-w-3xl'}`}>
+          {photos.map(({ src, credit }) => (
+            <figure key={src} className="flex flex-col gap-1.5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- staff-entered image URLs from any host */}
+              <img src={src} alt={`${car.make} ${car.model}`} className="aspect-video w-full rounded-xl bg-foreground/5 object-cover" />
+              {credit && (
+                <figcaption className="text-xs text-muted">
+                  Photo:{' '}
+                  <a href={credit.page} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {credit.by}, {credit.license}, via Wikimedia Commons
+                  </a>
+                </figcaption>
+              )}
+            </figure>
           ))}
         </div>
       )}
@@ -66,10 +79,12 @@ export default async function CarPage({ params }: PageProps<'/cars/[id]'>) {
         <dt className="opacity-70">Branch</dt>
         <dd>{branch ? <Link href={`/branches/${branch.id}`} className="underline">{branch.city}: {branch.name}</Link> : 'Unknown'}</dd>
         <dt className="opacity-70">Status</dt>
-        <dd>{car.status === 'available' ? 'Available now' : 'Not available right now'}</dd>
+        <dd>
+          <StatusBadge status={car.status} />
+        </dd>
       </dl>
 
-      <p className="text-sm opacity-60">Details refresh at most every 60 seconds. For live availability see <Link href="/cars" className="underline">available cars</Link>.</p>
+      <p className="text-sm opacity-60">Details refresh at most every 60 seconds. For live status see <Link href="/cars" className="underline">all cars</Link>.</p>
     </article>
   );
 }
